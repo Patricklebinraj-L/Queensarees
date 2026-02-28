@@ -1,0 +1,430 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Product Details - Queen Sarees</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <style>
+        :root {
+            --primary-color: #8b0000;
+            --secondary-color: #ffd700;
+            --text-color: #333;
+            --light-bg: #f8f9fa;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: var(--text-color);
+        }
+
+        .navbar {
+            background-color: white;
+            box-shadow: 0 2px 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .navbar-brand {
+            font-weight: bold;
+            color: var(--primary-color) !important;
+        }
+
+        .product-main-img {
+            width: 100%;
+            height: 600px;
+            object-fit: contain;
+            background-color: #f0f0f0;
+            border-radius: 10px;
+        }
+
+        .thumbnail-img {
+            width: 80px;
+            height: 80px;
+            object-fit: cover;
+            cursor: pointer;
+            border: 2px solid transparent;
+            border-radius: 5px;
+            margin-bottom: 10px;
+        }
+
+        .thumbnail-img.active {
+            border-color: var(--primary-color);
+        }
+
+        .product-title {
+            color: var(--primary-color);
+            font-weight: bold;
+            margin-bottom: 15px;
+        }
+
+        .price-section {
+            font-size: 2rem;
+            font-weight: bold;
+            color: #333;
+            margin-bottom: 10px;
+        }
+
+        .market-price {
+            text-decoration: line-through;
+            color: #888;
+            font-size: 1.2rem;
+            margin-left: 10px;
+        }
+
+        .discount-badge {
+            background-color: #25d366;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            font-size: 0.9rem;
+            margin-left: 10px;
+        }
+
+        .buy-whatsapp-btn {
+            background-color: #25d366;
+            color: white;
+            border: none;
+            padding: 15px 30px;
+            font-size: 1.2rem;
+            font-weight: bold;
+            border-radius: 50px;
+            width: 100%;
+            margin-top: 30px;
+            transition: all 0.3s ease;
+            text-decoration: none;
+            display: inline-block;
+            text-align: center;
+        }
+
+        .buy-whatsapp-btn:hover {
+            background-color: #128c7e;
+            color: white;
+            transform: translateY(-5px);
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        .product-specs table {
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .product-specs td {
+            padding: 10px;
+            border-bottom: 1px solid #eee;
+        }
+
+        .product-specs td:first-child {
+            font-weight: bold;
+            width: 40%;
+            color: #555;
+        }
+
+        .footer {
+            background-color: #222;
+            color: white;
+            padding: 50px 0 20px;
+            margin-top: 50px;
+        }
+
+        /* WhatsApp Button styling */
+        .whatsapp-float {
+            position: fixed;
+            width: 60px;
+            height: 60px;
+            bottom: 40px;
+            right: 40px;
+            background-color: #25d366;
+            color: #FFF;
+            border-radius: 50px;
+            text-align: center;
+            font-size: 30px;
+            box-shadow: 2px 2px 3px #999;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .whatsapp-float:hover {
+            background-color: #128c7e;
+            color: #FFF;
+            transform: scale(1.1);
+        }
+
+        @media (max-width: 768px) {
+            .product-main-img {
+                height: 400px;
+            }
+
+            .whatsapp-float {
+                width: 50px;
+                height: 50px;
+                bottom: 20px;
+                right: 20px;
+                font-size: 25px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <!-- Navigation Bar -->
+    <nav class="navbar navbar-expand-lg navbar-light sticky-top">
+        <div class="container">
+            <a class="navbar-brand" href="index.html">
+                <i class="bi bi-shop"></i> Queen Sarees
+            </a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+            <div class="collapse navbar-collapse" id="navbarNav">
+                <ul class="navbar-nav ms-auto">
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html#home">Home</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html#products">Products</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link" href="index.html#about">About Us</a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container mt-5">
+        <div class="row">
+            <!-- Product Images -->
+            <div class="col-lg-7">
+                <div class="row">
+                    <div class="col-2 d-none d-md-block">
+                        <div id="thumbnail-container">
+                            <!-- Thumbnails will be loaded here -->
+                        </div>
+                    </div>
+                    <div class="col-md-10">
+                        <img id="main-product-img" src="" class="product-main-img" alt="Product">
+                        <div id="mobile-thumbnail-container" class="d-md-none mt-3 d-flex overflow-auto">
+                            <!-- Mobile thumbnails -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Product Details -->
+            <div class="col-lg-5">
+                <div id="product-info">
+                    <h1 class="product-title" id="display-title">Loading...</h1>
+                    <div class="price-section">
+                        <span id="display-price">₹ --</span>
+                        <span class="market-price" id="display-market-price"></span>
+                        <span class="discount-badge" id="display-discount"></span>
+                    </div>
+                    <p class="text-muted" id="display-category"></p>
+
+                    <div class="product-specs mt-4">
+                        <h5>Product Specifications</h5>
+                        <table id="specs-table">
+                            <!-- Specs will be loaded here -->
+                        </table>
+                    </div>
+
+                    <a id="whatsapp-buy-link" href="https://wa.me/message/JZO62ZUSYHR4C1" target="_blank"
+                        class="buy-whatsapp-btn">
+                        <i class="bi bi-whatsapp me-2"></i> Buy on WhatsApp
+                    </a>
+
+                    <div class="mt-4 p-3 bg-light rounded">
+                        <p class="mb-1"><i class="bi bi-truck me-2 text-primary"></i> Fast Delivery available</p>
+                        <p class="mb-1"><i class="bi bi-check-circle me-2 text-success"></i> Quality Assured</p>
+                        <p class="mb-0"><i class="bi bi-shield-check me-2 text-info"></i> Secure Payment</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Similar Products Section -->
+        <div class="mt-5 pt-5">
+            <h3 class="mb-4">Similar Products</h3>
+            <div id="similar-products" class="row">
+                <!-- Similar products will be loaded here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+        <div class="container text-center">
+            <p>&copy; 2023 Queen Sarees. All Rights Reserved.</p>
+        </div>
+    </footer>
+
+    <!-- WhatsApp Floating Button -->
+    <a href="https://wa.me/message/JZO62ZUSYHR4C1" class="whatsapp-float" target="_blank">
+        <i class="bi bi-whatsapp"></i>
+    </a>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="gallery-data.js"></script>
+    <script src="products-data.js"></script>
+    <script>
+        function normalizeString(str) {
+            return str.toLowerCase().replace(/[^a-z0-9]/g, '');
+        }
+
+        function findProductMatch(categoryName, products) {
+            const normalizedCategory = normalizeString(categoryName);
+            const categoryWords = categoryName.toLowerCase().split(/\s+/).filter(w => w.length > 2 && w !== 'sarees' && w !== 'saree');
+
+            let bestMatch = null;
+            let highestScore = 0;
+
+            products.forEach(product => {
+                let currentScore = 0;
+                const allValues = Object.values(product).map(v => String(v).toLowerCase());
+                const combinedText = allValues.join(' ');
+
+                // 1. Check word overlap score
+                categoryWords.forEach(word => {
+                    if (combinedText.includes(word)) {
+                        currentScore += 1;
+                    }
+                });
+
+                // 2. Bonus for matching Title specifically
+                if (product.title && (normalizeString(product.title).includes(normalizedCategory) ||
+                    normalizedCategory.includes(normalizeString(product.title)))) {
+                    currentScore += 2;
+                }
+
+                // 3. Exact match bonus
+                allValues.forEach(val => {
+                    if (normalizeString(val) === normalizedCategory) {
+                        currentScore += 5;
+                    }
+                });
+
+                if (currentScore > highestScore) {
+                    highestScore = currentScore;
+                    bestMatch = product;
+                }
+            });
+
+            // Only return if we have a decent level of confidence
+            return highestScore > 0 ? bestMatch : null;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const category = urlParams.get('category');
+            const products = productsData;
+
+            if (!category || !galleryData[category]) {
+                window.location.href = 'index.html';
+                return;
+            }
+
+            const images = galleryData[category];
+            const productMatch = findProductMatch(category, products);
+
+            console.log('Product Match:', productMatch);
+            console.log('Category:', category);
+            console.log('All Products:', products);
+            console.log('Gallery Images:', images);
+
+
+            // Set main image
+            const mainImg = document.getElementById('main-product-img');
+            mainImg.src = images[0];
+
+            // Set Thumbnails
+            const thumbContainer = document.getElementById('thumbnail-container');
+            const mobileThumbContainer = document.getElementById('mobile-thumbnail-container');
+
+            images.forEach((img, index) => {
+                const tImg = document.createElement('img');
+                tImg.src = img;
+                tImg.className = `thumbnail-img ${index === 0 ? 'active' : ''}`;
+                tImg.onclick = () => {
+                    mainImg.src = img;
+                    document.querySelectorAll('.thumbnail-img').forEach(el => el.classList.remove('active'));
+                    tImg.classList.add('active');
+                };
+                thumbContainer.appendChild(tImg);
+
+                // Clone for mobile
+                mobileThumbContainer.appendChild(tImg.cloneNode(true)).onclick = tImg.onclick;
+            });
+
+            // Set Product Info
+            if (productMatch) {
+                document.getElementById('display-title').textContent = productMatch.title;
+                document.getElementById('display-price').textContent = `₹${productMatch.price}`;
+                document.getElementById('display-category').textContent = productMatch.category;
+
+                if (productMatch.market_price) {
+                    const mPrice = document.getElementById('display-market-price');
+                    mPrice.textContent = `₹${productMatch.market_price}`;
+
+                    const discount = Math.round(((productMatch.market_price - productMatch.price) / productMatch.market_price) * 100);
+                    document.getElementById('display-discount').textContent = `${discount}% OFF`;
+                }
+
+                // Specs table
+                const specsTable = document.getElementById('specs-table');
+                const excludedKeys = ['title', 'price', 'market_price', 'category'];
+
+                // Clear existing placeholder specs
+                specsTable.innerHTML = '';
+
+                // Add Category
+                const catTr = document.createElement('tr');
+                catTr.innerHTML = `<td>Category</td><td>${productMatch.category || category}</td>`;
+                specsTable.appendChild(catTr);
+
+                // Dynamically add all other available details
+                for (const [key, value] of Object.entries(productMatch)) {
+                    if (!excludedKeys.includes(key) && value && String(value).trim() !== '') {
+                        const tr = document.createElement('tr');
+                        const label = key.charAt(0).toUpperCase() + key.slice(1).replace(/_/g, ' ');
+                        tr.innerHTML = `<td>${label}</td><td>${value}</td>`;
+                        specsTable.appendChild(tr);
+                    }
+                }
+
+                // Update WhatsApp Link with product info
+                const waLink = document.getElementById('whatsapp-buy-link');
+                const text = encodeURIComponent(`Hi, I'm interested in the ${productMatch.title} priced at ₹${productMatch.price}. Can you provide more details?`);
+                waLink.href = `https://wa.me/message/JZO62ZUSYHR4C1?text=${text}`;
+            } else {
+                // Fallback to category name if no match found
+                document.getElementById('display-title').textContent = category;
+                document.getElementById('display-price').textContent = 'Price on Inquiry';
+            }
+
+            // Load Similar Products
+            const similarContainer = document.getElementById('similar-products');
+            const otherCategories = Object.keys(galleryData).filter(c => c !== category).sort(() => 0.5 - Math.random()).slice(0, 4);
+
+            otherCategories.forEach(cat => {
+                const col = document.createElement('div');
+                col.className = 'col-6 col-md-3 mb-4';
+                col.innerHTML = `
+                    <div class="card h-100 border-0 shadow-sm" style="cursor: pointer;" onclick="window.location.href='product-details.html?category=${encodeURIComponent(cat)}'">
+                        <img src="${galleryData[cat][0]}" class="card-img-top" alt="${cat}" style="height: 250px; object-fit: cover;">
+                        <div class="card-body p-2 text-center">
+                            <h6 class="card-title text-truncate mb-0">${cat}</h6>
+                        </div>
+                    </div>
+                `;
+                similarContainer.appendChild(col);
+            });
+        });
+    </script>
+</body>
+
+</html>

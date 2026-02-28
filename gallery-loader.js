@@ -57,12 +57,13 @@ document.addEventListener('DOMContentLoaded', () => {
 
             displayImages.forEach((imagePath, index) => {
                 const col = document.createElement('div');
-                col.className = 'col-12 col-md-4 col-lg-3';
+                col.className = 'col-6 col-md-4 col-lg-3'; // Responsive grid: 2 per row on mobile, 4 on desktop
                 col.innerHTML = `
-                    <div class="card product-card h-100" style="cursor: pointer;">
-                        <img src="${imagePath}" class="card-img-top product-img" alt="${title}" loading="lazy">
+                    <div class="card product-card h-100 border-0 shadow-sm" style="cursor: pointer;" onclick="window.location.href='product-details.html?category=${encodeURIComponent(category)}'">
+                        <img src="${imagePath}" class="card-img-top product-img" alt="${title}" loading="lazy" style="height: 350px; object-fit: cover;">
                         <div class="card-body p-2 text-center">
-                            <small class="text-muted">${title}</small>
+                            <h6 class="card-title text-truncate mb-1">${title}</h6>
+                            <p class="text-primary mb-0 font-weight-bold">View Details</p>
                         </div>
                     </div>
                 `;
@@ -80,11 +81,6 @@ document.addEventListener('DOMContentLoaded', () => {
                     col.style.opacity = "1";
                     col.style.transform = "translateY(0)";
                 }, index * 100);
-
-                col.addEventListener('click', () => {
-                    modalImage.src = imagePath;
-                    imageModal.show();
-                });
 
                 imageRow.appendChild(col);
             });
@@ -126,6 +122,32 @@ document.addEventListener('DOMContentLoaded', () => {
             currentFilter = e.target.value;
             renderGallery(currentFilter);
         });
+
+        // Search functionality
+        const searchInput = document.getElementById('search-input');
+        if (searchInput) {
+            searchInput.addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+                if (searchTerm.length > 2) {
+                    // Filter based on category name/title
+                    const filteredData = {};
+                    for (const [cat, imgs] of Object.entries(galleryData)) {
+                        if (cat.toLowerCase().includes(searchTerm)) {
+                            filteredData[cat] = imgs;
+                        }
+                    }
+                    // Temporarily override render to show filtered
+                    const originalData = { ...galleryData };
+                    Object.keys(galleryData).forEach(k => delete galleryData[k]);
+                    Object.assign(galleryData, filteredData);
+                    renderGallery('All');
+                    Object.keys(galleryData).forEach(k => delete galleryData[k]);
+                    Object.assign(galleryData, originalData);
+                } else if (searchTerm.length === 0) {
+                    renderGallery(currentFilter);
+                }
+            });
+        }
     }
 
     setupFilters();

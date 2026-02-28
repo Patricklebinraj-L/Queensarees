@@ -396,7 +396,203 @@
             width: 300px;
             height: 300px;
         }
+
+        /* Category Card Styles */
+        .category-card {
+            position: relative;
+            overflow: hidden;
+            border-radius: 15px;
+            height: 300px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.1);
+        }
+
+        .category-card img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            transition: transform 0.5s ease;
+        }
+
+        .category-card:hover img {
+            transform: scale(1.1);
+        }
+
+        .category-overlay {
+            position: absolute;
+            bottom: 0;
+            left: 0;
+            right: 0;
+            background: linear-gradient(transparent, rgba(0, 0, 0, 0.8));
+            padding: 20px;
+            color: white;
+            text-align: center;
+        }
+
+        .category-overlay h4 {
+            margin-bottom: 5px;
+            font-weight: bold;
+        }
+
+        .category-overlay p {
+            font-size: 0.9rem;
+            margin-bottom: 0;
+        }
+        /* WhatsApp Button styling */
+        .whatsapp-float {
+            position: fixed;
+            width: 60px;
+            height: 60px;
+            bottom: 40px;
+            right: 40px;
+            background-color: #25d366;
+            color: #FFF;
+            border-radius: 50px;
+            text-align: center;
+            font-size: 30px;
+            box-shadow: 2px 2px 3px #999;
+            z-index: 1000;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            text-decoration: none;
+            transition: all 0.3s ease;
+        }
+
+        .whatsapp-float:hover {
+            background-color: #128c7e;
+            color: #FFF;
+            transform: scale(1.1);
+        }
+
+        @media (max-width: 768px) {
+            .whatsapp-float {
+                width: 50px;
+                height: 50px;
+                bottom: 20px;
+                right: 20px;
+                font-size: 25px;
+            }
+        }
+        /* Updated Header Styles */
+        .navbar-brand {
+            font-family: 'Playfair Display', serif;
+            letter-spacing: 1px;
+            font-size: 2rem;
+        }
+
+        #search-input {
+            border: 1px solid #ddd;
+            padding: 10px 20px;
+            transition: all 0.3s ease;
+            background-color: #f9f9f9;
+        }
+
+        #search-input:focus {
+            background-color: #fff;
+            box-shadow: 0 0 10px rgba(139, 0, 0, 0.1);
+            border-color: var(--primary-color);
+        }
+
+        /* Updated Footer Styles */
+        .footer {
+            background-color: #111 !important;
+            padding-top: 80px !important;
+            border-top: 4px solid var(--primary-color);
+        }
+
+        .footer h5 {
+            color: #fff !important;
+            font-size: 1.2rem;
+            text-transform: uppercase;
+            letter-spacing: 2px;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .footer h5::after {
+            content: '';
+            position: absolute;
+            left: 0;
+            bottom: -10px;
+            width: 40px;
+            height: 2px;
+            background-color: var(--primary-color);
+        }
+
+        .footer-link-item {
+            margin-bottom: 12px;
+        }
+
+        .footer-link-item a {
+            color: #999 !important;
+            transition: all 0.3s ease;
+            font-size: 0.95rem;
+        }
+
+        .footer-link-item a:hover {
+            color: var(--secondary-color) !important;
+            padding-left: 5px;
+        }
+
+        .contact-info-item {
+            display: flex;
+            align-items: flex-start;
+            margin-bottom: 20px;
+            color: #999;
+        }
+
+        .contact-info-item i {
+            color: var(--primary-color);
+            font-size: 1.2rem;
+            margin-right: 15px;
+            margin-top: 3px;
+        }
+
+        .social-icons-footer a {
+            width: 35px;
+            height: 35px;
+            line-height: 35px;
+            text-align: center;
+            display: inline-block;
+            border-radius: 50%;
+            background: #222;
+            color: #fff;
+            margin-right: 10px;
+            transition: all 0.3s ease;
+        }
+
+        .social-icons-footer a:hover {
+            background: var(--primary-color);
+            transform: translateY(-3px);
+        }
+
+        .payment-methods {
+            margin-top: 20px;
+        }
+
+        .payment-methods img {
+            height: 30px;
+            margin-right: 10px;
+            filter: grayscale(100%);
+            opacity: 0.6;
+            transition: all 0.3s ease;
+        }
+
+        .payment-methods img:hover {
+            filter: grayscale(0%);
+            opacity: 1;
+        }
+
+        .footer-bottom {
+            background-color: #000;
+            padding: 20px 0;
+            margin-top: 60px;
+        }
     </style>
+    <!-- Add Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@700&family=Poppins:wght@300;400;500;600&display=swap" rel="stylesheet">
 </head>
 
 <body>
@@ -410,6 +606,11 @@
                 <span class="navbar-toggler-icon"></span>
             </button>
             <div class="collapse navbar-collapse" id="navbarNav">
+                <div class="mx-auto d-none d-lg-block" style="width: 40%;">
+                    <form class="d-flex">
+                        <input class="form-control me-2 rounded-pill" type="search" placeholder="Search for sarees..." aria-label="Search" id="search-input">
+                    </form>
+                </div>
                 <ul class="navbar-nav ms-auto">
                     <li class="nav-item">
                         <a class="nav-link" href="#home">Home</a>
@@ -438,6 +639,18 @@
             <p>Discover the timeless elegance of handpicked sarees from across India. From Banarasi to Kanjeevaram, find
                 your perfect drape.</p>
             <a href="#products" class="btn btn-primary btn-primary-custom">Shop Now</a>
+        </div>
+    </section>
+
+    <!-- Top Categories -->
+    <section class="py-5 bg-white">
+        <div class="container">
+            <div class="section-title">
+                <h2>Shop by Category</h2>
+            </div>
+            <div class="row" id="top-categories-row">
+                <!-- Top categories will be loaded here -->
+            </div>
         </div>
     </section>
 
@@ -470,6 +683,42 @@
                         <h4>Exclusive Designs</h4>
                         <p>Handcrafted by master weavers</p>
                         <a href="#products" class="btn btn-outline-primary">View Collection</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Features Section -->
+    <section class="py-5 bg-light">
+        <div class="container">
+            <div class="row text-center">
+                <div class="col-md-3 mb-4">
+                    <div class="p-4 bg-white rounded shadow-sm h-100">
+                        <i class="bi bi-patch-check text-primary fs-1 mb-3"></i>
+                        <h5>100% Quality</h5>
+                        <p class="text-muted small mb-0">Handpicked premium sarees from master weavers.</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="p-4 bg-white rounded shadow-sm h-100">
+                        <i class="bi bi-truck text-primary fs-1 mb-3"></i>
+                        <h5>Fast Delivery</h5>
+                        <p class="text-muted small mb-0">Swift shipping across India and worldwide.</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="p-4 bg-white rounded shadow-sm h-100">
+                        <i class="bi bi-whatsapp text-primary fs-1 mb-3"></i>
+                        <h5>WhatsApp Support</h5>
+                        <p class="text-muted small mb-0">Direct support for all your queries via WhatsApp.</p>
+                    </div>
+                </div>
+                <div class="col-md-3 mb-4">
+                    <div class="p-4 bg-white rounded shadow-sm h-100">
+                        <i class="bi bi-shield-lock text-primary fs-1 mb-3"></i>
+                        <h5>Secure Order</h5>
+                        <p class="text-muted small mb-0">Safe and transparent ordering process.</p>
                     </div>
                 </div>
             </div>
@@ -539,40 +788,49 @@
     </section>
 
     <!-- Footer -->
-    <footer class="footer">
+    <footer class="footer py-5" style="background-color: #1a1a1a; color: #fff;">
         <div class="container">
             <div class="row">
-                <div class="col-md-4">
-                    <h5>Queen Sarees</h5>
-                    <p>Your trusted partner for authentic traditional Indian sarees. We bring you the finest collection
-                        of handpicked sarees from master weavers across India.</p>
-                    <div class="social-icons">
-                        <a href="#"><i class="bi bi-facebook"></i></a>
-                        <a href="#"><i class="bi bi-instagram"></i></a>
-                        <a href="#"><i class="bi bi-pinterest"></i></a>
-                        <a href="#"><i class="bi bi-youtube"></i></a>
+                <div class="col-lg-4 col-md-6 mb-4 mb-lg-0">
+                    <h5 class="text-white mb-4"><i class="bi bi-shop me-2"></i> Queen Sarees</h5>
+                    <p class="text-muted">Your premier destination for authentic, handpicked traditional Indian sarees. We take pride in offering a diverse collection that showcases the rich heritage of Indian textile artistry.</p>
+                    <div class="social-links mt-4">
+                        <a href="#" class="btn btn-outline-light btn-sm rounded-circle me-2"><i class="bi bi-facebook"></i></a>
+                        <a href="#" class="btn btn-outline-light btn-sm rounded-circle me-2"><i class="bi bi-instagram"></i></a>
+                        <a href="#" class="btn btn-outline-light btn-sm rounded-circle me-2"><i class="bi bi-youtube"></i></a>
                     </div>
                 </div>
-                <div class="col-md-4">
-                    <h5>Quick Links</h5>
-                    <div class="footer-links">
-                        <a href="#home">Home</a>
-                        <a href="#products">Products</a>
-                        <a href="#about">About Us</a>
-                        <a href="#contact">Contact</a>
-                    </div>
+                <div class="col-lg-2 col-md-6 mb-4 mb-lg-0">
+                    <h5 class="text-white mb-4">Quick Links</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#home" class="text-muted text-decoration-none">Home</a></li>
+                        <li><a href="#products" class="text-muted text-decoration-none">Products</a></li>
+                        <li><a href="#about" class="text-muted text-decoration-none">About Us</a></li>
+                        <li><a href="#contact" class="text-muted text-decoration-none">Contact</a></li>
+                    </ul>
                 </div>
-                <div class="col-md-4">
-                    <h5>Contact Us</h5>
-                    <div class="footer-links">
-                        <p><i class="bi bi-geo-alt"></i> 123, Saree Market, New Delhi, India</p>
-                        <p><i class="bi bi-telephone"></i> +91 98765 43210</p>
-                        <p><i class="bi bi-envelope"></i> info@devasarees.com</p>
-                    </div>
+                <div class="col-lg-3 col-md-6 mb-4 mb-lg-0">
+                    <h5 class="text-white mb-4">Policies</h5>
+                    <ul class="list-unstyled">
+                        <li><a href="#" class="text-muted text-decoration-none">Privacy Policy</a></li>
+                        <li><a href="#" class="text-muted text-decoration-none">Shipping Policy</a></li>
+                        <li><a href="#" class="text-muted text-decoration-none">Terms of Service</a></li>
+                        <li><a href="#" class="text-muted text-decoration-none">Refund Policy</a></li>
+                    </ul>
+                </div>
+                <div class="col-lg-3 col-md-6">
+                    <h5 class="text-white mb-4">Get in Touch</h5>
+                    <ul class="list-unstyled text-muted">
+                        <li class="mb-2"><i class="bi bi-geo-alt me-2 text-primary"></i> 123 Saree Market, New Delhi, India</li>
+                        <li class="mb-2"><i class="bi bi-telephone me-2 text-primary"></i> +91 98765 43210</li>
+                        <li class="mb-2"><i class="bi bi-envelope me-2 text-primary"></i> info@queensarees.com</li>
+                        <li><i class="bi bi-whatsapp me-2 text-primary"></i> Support on WhatsApp</li>
+                    </ul>
                 </div>
             </div>
-            <div class="copyright">
-                <p>&copy; 2023 Queen Sarees. All Rights Reserved.</p>
+            <hr class="my-5" style="border-color: rgba(255,255,255,0.1);">
+            <div class="text-center text-muted">
+                <p class="mb-0">&copy; 2023 Queen Sarees. Designed for Elegance.</p>
             </div>
         </div>
     </footer>
@@ -648,10 +906,46 @@
             });
         }
 
+        // Function to load Top Categories
+        function loadTopCategories() {
+            const row = document.getElementById('top-categories-row');
+            if (!row) return;
+
+            const categoryGroups = {
+                "Soft Silk": "Kanchi soft silk sarees",
+                "Silk Cotton": "KORVAI BORDER SILK COTTON  SAREES",
+                "Bridal": "LUXURY PALLAKU DESIGN  SOFT SILK SAREES",
+                "Premium": "Royal Premium Silk"
+            };
+
+            // Find best matches for each group
+            const actualCategories = Object.keys(galleryData);
+            const selected = [];
+
+            for (const [name, keyPart] of Object.entries(categoryGroups)) {
+                const match = actualCategories.find(c => c.toLowerCase().includes(keyPart.toLowerCase())) || 
+                             actualCategories.find(c => c.toLowerCase().includes(name.toLowerCase()));
+                if (match) selected.push({ display: name, key: match });
+            }
+
+            row.innerHTML = selected.map(cat => `
+                <div class="col-md-3 col-6">
+                    <div class="category-card" onclick="document.getElementById('category-filter').value='${cat.key}'; document.getElementById('category-filter').dispatchEvent(new Event('change')); window.location.href='#products';">
+                        <img src="${galleryData[cat.key][0]}" alt="${cat.display}">
+                        <div class="category-overlay">
+                            <h4>${cat.display}</h4>
+                            <p>${galleryData[cat.key].length} Items</p>
+                        </div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
         // Initialize random images when the page loads
         document.addEventListener('DOMContentLoaded', () => {
             setRandomImagesForScroller();
             setRandomImagesForBoxes();
+            loadTopCategories();
 
             // Also refresh the images every 30 seconds
             setInterval(() => {
@@ -674,6 +968,11 @@
             });
         });
     </script>
+
+    <!-- WhatsApp Floating Button -->
+    <a href="https://wa.me/message/JZO62ZUSYHR4C1" class="whatsapp-float" target="_blank" rel="noopener noreferrer">
+        <i class="bi bi-whatsapp"></i>
+    </a>
 </body>
 
 </html>
