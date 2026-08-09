@@ -839,9 +839,33 @@
     <script src="gallery-data.js"></script>
     <script src="gallery-loader.js"></script>
     <script>
-        // Function to get a random image from any category
+        // Fails loudly in the console but never breaks the rest of the page
+        function runSafely(name, fn) {
+            try {
+                fn();
+            } catch (error) {
+                console.error(`[home] ${name} failed.`, error);
+            }
+        }
+
+        function hasGalleryData() {
+            if (typeof galleryData !== 'object' || galleryData === null || Object.keys(galleryData).length === 0) {
+                console.error('[home] galleryData is missing or empty (is gallery-data.js loaded?).');
+                return false;
+            }
+            return true;
+        }
+
+        // Function to get a random image from any category, or null when none is available
         function getRandomImage() {
-            const categories = Object.keys(galleryData);
+            if (!hasGalleryData()) return null;
+
+            const categories = Object.keys(galleryData).filter(c => Array.isArray(galleryData[c]) && galleryData[c].length > 0);
+            if (categories.length === 0) {
+                console.error('[home] No category has any image.');
+                return null;
+            }
+
             const randomCategory = categories[Math.floor(Math.random() * categories.length)];
             const images = galleryData[randomCategory];
             const randomImage = images[Math.floor(Math.random() * images.length)];
@@ -850,7 +874,10 @@
 
         // Function to get random images from a specific category
         function getRandomImagesFromCategory(categoryName, count) {
-            if (!galleryData[categoryName] || galleryData[categoryName].length === 0) {
+            if (!hasGalleryData()) return [];
+
+            if (!Array.isArray(galleryData[categoryName]) || galleryData[categoryName].length === 0) {
+                console.warn(`[home] No images available for category "${categoryName}".`);
                 return [];
             }
 
@@ -865,14 +892,15 @@
 
             scrollerImages.forEach(img => {
                 const randomData = getRandomImage();
+                if (!randomData) return;
                 img.src = randomData.image;
                 img.alt = randomData.category;
             });
 
             // Set the hero background image specifically
             const heroBgImg = document.getElementById('hero-bg-img');
-            if (heroBgImg) {
-                const randomData = getRandomImage();
+            const randomData = getRandomImage();
+            if (heroBgImg && randomData) {
                 heroBgImg.src = randomData.image;
 
                 // Update the hero section background dynamically
@@ -891,17 +919,18 @@
 
             boxes.forEach(box => {
                 // Get a random category for this box
-                const categories = Object.keys(galleryData);
-                const randomCategory = categories[Math.floor(Math.random() * categories.length)];
+                const randomData = getRandomImage();
+                if (!randomData) return;
 
                 // Get a random image from this category
-                const randomImage = getRandomImagesFromCategory(randomCategory, 1)[0];
+                const randomImage = getRandomImagesFromCategory(randomData.category, 1)[0];
+                if (!randomImage) return;
 
                 // Set the image source
                 const img = box.querySelector('img');
                 if (img) {
                     img.src = randomImage;
-                    img.alt = randomCategory;
+                    img.alt = randomData.category;
                 }
             });
         }
@@ -909,7 +938,11 @@
         // Function to load Top Categories
         function loadTopCategories() {
             const row = document.getElementById('top-categories-row');
-            if (!row) return;
+            if (!row) {
+                console.warn('[home] Missing #top-categories-row, top categories not rendered.');
+                return;
+            }
+            if (!hasGalleryData()) return;
 
             const categoryGroups = {
                 "Soft Silk": "Kanchi soft silk sarees",
@@ -925,7 +958,17 @@
             for (const [name, keyPart] of Object.entries(categoryGroups)) {
                 const match = actualCategories.find(c => c.toLowerCase().includes(keyPart.toLowerCase())) || 
                              actualCategories.find(c => c.toLowerCase().includes(name.toLowerCase()));
-                if (match) selected.push({ display: name, key: match });
+                if (match && Array.isArray(galleryData[match]) && galleryData[match].length > 0) {
+                    selected.push({ display: name, key: match });
+                } else {
+                    console.warn(`[home] No usable category found for top category group "${name}".`);
+                }
+            }
+
+            if (selected.length === 0) {
+                console.error('[home] No top categories could be resolved, section left empty.');
+                row.innerHTML = '';
+                return;
             }
 
             row.innerHTML = selected.map(cat => `
@@ -943,14 +986,14 @@
 
         // Initialize random images when the page loads
         document.addEventListener('DOMContentLoaded', () => {
-            setRandomImagesForScroller();
-            setRandomImagesForBoxes();
-            loadTopCategories();
+            runSafely('setRandomImagesForScroller', setRandomImagesForScroller);
+            runSafely('setRandomImagesForBoxes', setRandomImagesForBoxes);
+            runSafely('loadTopCategories', loadTopCategories);
 
             // Also refresh the images every 30 seconds
             setInterval(() => {
-                setRandomImagesForScroller();
-                setRandomImagesForBoxes();
+                runSafely('setRandomImagesForScroller', setRandomImagesForScroller);
+                runSafely('setRandomImagesForBoxes', setRandomImagesForBoxes);
             }, 30000);
         });
 
@@ -958,12 +1001,21 @@
         document.querySelectorAll('a[href^="#"]').forEach(anchor => {
             anchor.addEventListener('click', function (e) {
                 e.preventDefault();
-                const target = document.querySelector(this.getAttribute('href'));
+                const href = this.getAttribute('href');
+                let target = null;
+                try {
+                    target = href === '#' ? null : document.querySelector(href);
+                } catch (error) {
+                    console.error(`[home] Invalid anchor selector "${href}".`, error);
+                }
+
                 if (target) {
                     target.scrollIntoView({
                         behavior: 'smooth',
                         block: 'start'
                     });
+                } else {
+                    console.warn(`[home] Anchor target not found for "${href}".`);
                 }
             });
         });
