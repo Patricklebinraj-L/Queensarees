@@ -8,15 +8,6 @@ document.addEventListener('DOMContentLoaded', () => {
     let currentFilter = 'All';
     const expandedCategories = {};
 
-    // Helper to convert to Pascal Case Title
-    function toPascalCaseTitle(str) {
-        return str
-            .replace(/_/g, ' ')
-            .split(' ')
-            .map(word => word.charAt(0).toUpperCase() + word.slice(1).toLowerCase())
-            .join(' ');
-    }
-
     function renderGallery(filter = 'All') {
         galleryContainer.innerHTML = '';
 
@@ -26,7 +17,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const categorySection = document.createElement('div');
             categorySection.className = 'col-12 mb-5';
 
-            const title = toPascalCaseTitle(category);
+            const title = toTitleCase(category);
             const isExpanded = expandedCategories[category] || false;
             const displayImages = isExpanded ? images : images.slice(0, 6);
             const showViewAll = images.length > 6;
@@ -48,25 +39,24 @@ document.addEventListener('DOMContentLoaded', () => {
                         <span>${title}</span>
                     </h3>
                 </div>
-                <div class="row g-4" id="images-${category.replace(/\s+/g, '-')}"></div>
+                <div class="row g-4" id="images-${categorySlug(category)}"></div>
                 ${buttonHtml ? `<div class="text-center mt-3">${buttonHtml}</div>` : ''}
             `;
 
             galleryContainer.appendChild(categorySection);
-            const imageRow = document.getElementById(`images-${category.replace(/\s+/g, '-')}`);
+            const imageRow = document.getElementById(`images-${categorySlug(category)}`);
 
             displayImages.forEach((imagePath, index) => {
                 const col = document.createElement('div');
                 col.className = 'col-6 col-md-4 col-lg-3'; // Responsive grid: 2 per row on mobile, 4 on desktop
-                col.innerHTML = `
-                    <div class="card product-card h-100 border-0 shadow-sm" style="cursor: pointer;" onclick="window.location.href='product-details.html?category=${encodeURIComponent(category)}'">
-                        <img src="${imagePath}" class="card-img-top product-img" alt="${title}" loading="lazy" style="height: 350px; object-fit: cover;">
-                        <div class="card-body p-2 text-center">
-                            <h6 class="card-title text-truncate mb-1">${title}</h6>
-                            <p class="text-primary mb-0 font-weight-bold">View Details</p>
-                        </div>
-                    </div>
-                `;
+                col.innerHTML = categoryCardHtml({
+                    category,
+                    imagePath,
+                    title,
+                    cardClass: 'product-card',
+                    imageClass: 'product-img',
+                    subtitle: 'View Details'
+                });
 
                 // Add staggered animation
                 setTimeout(() => {
@@ -108,13 +98,13 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     function setupFilters() {
-        const categories = Object.keys(galleryData);
+        const categories = categoryNames();
         categoryFilter.innerHTML = '<option value="All">All Categories</option>';
 
         categories.sort().forEach(category => {
             const option = document.createElement('option');
             option.value = category;
-            option.textContent = toPascalCaseTitle(category);
+            option.textContent = toTitleCase(category);
             categoryFilter.appendChild(option);
         });
 
