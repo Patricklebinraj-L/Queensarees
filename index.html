@@ -4,9 +4,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; connect-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>Queen Sarees - Exquisite Collection of Traditional Indian Sarees</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css"
+        integrity="sha384-l4UPAMHGzl7zwogLW4nOwaU2XTk6oiM1jhCRQstZEndoIiA2I5bg6fST3wzBSRBD" crossorigin="anonymous">
     <style>
         :root {
             --primary-color: #8b0000;
@@ -835,7 +840,8 @@
         </div>
     </footer>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script>
     <script src="gallery-data.js"></script>
     <script src="gallery-loader.js"></script>
     <script>
@@ -928,17 +934,37 @@
                 if (match) selected.push({ display: name, key: match });
             }
 
-            row.innerHTML = selected.map(cat => `
-                <div class="col-md-3 col-6">
-                    <div class="category-card" onclick="document.getElementById('category-filter').value='${cat.key}'; document.getElementById('category-filter').dispatchEvent(new Event('change')); window.location.href='#products';">
-                        <img src="${galleryData[cat.key][0]}" alt="${cat.display}">
-                        <div class="category-overlay">
-                            <h4>${cat.display}</h4>
-                            <p>${galleryData[cat.key].length} Items</p>
-                        </div>
-                    </div>
-                </div>
-            `).join('');
+            row.innerHTML = '';
+            selected.forEach(cat => {
+                const col = document.createElement('div');
+                col.className = 'col-md-3 col-6';
+
+                const card = document.createElement('div');
+                card.className = 'category-card';
+                card.addEventListener('click', () => {
+                    const filter = document.getElementById('category-filter');
+                    filter.value = cat.key;
+                    filter.dispatchEvent(new Event('change'));
+                    window.location.href = '#products';
+                });
+
+                const img = document.createElement('img');
+                img.src = galleryData[cat.key][0];
+                img.alt = cat.display;
+                card.appendChild(img);
+
+                const overlay = document.createElement('div');
+                overlay.className = 'category-overlay';
+                const heading = document.createElement('h4');
+                heading.textContent = cat.display;
+                const count = document.createElement('p');
+                count.textContent = `${galleryData[cat.key].length} Items`;
+                overlay.append(heading, count);
+                card.appendChild(overlay);
+
+                col.appendChild(card);
+                row.appendChild(col);
+            });
         }
 
         // Initialize random images when the page loads

@@ -4,9 +4,14 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Security-Policy"
+        content="default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://fonts.googleapis.com; font-src 'self' https://cdn.jsdelivr.net https://fonts.gstatic.com; script-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net; connect-src 'self'; form-action 'self'; object-src 'none'; base-uri 'self'">
+    <meta name="referrer" content="strict-origin-when-cross-origin">
     <title>Product Details - Queen Sarees</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet"
+        integrity="sha384-9ndCyUaIbzAi2FUVXJi0CjmCapSmO7SnpJef0486qhLnuZ2cdeRhO02iuK6FUUVM" crossorigin="anonymous">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css"
+        integrity="sha384-l4UPAMHGzl7zwogLW4nOwaU2XTk6oiM1jhCRQstZEndoIiA2I5bg6fST3wzBSRBD" crossorigin="anonymous">
     <style>
         :root {
             --primary-color: #8b0000;
@@ -234,7 +239,7 @@
                     </div>
 
                     <a id="whatsapp-buy-link" href="https://wa.me/message/JZO62ZUSYHR4C1" target="_blank"
-                        class="buy-whatsapp-btn">
+                        rel="noopener noreferrer" class="buy-whatsapp-btn">
                         <i class="bi bi-whatsapp me-2"></i> Buy on WhatsApp
                     </a>
 
@@ -264,11 +269,12 @@
     </footer>
 
     <!-- WhatsApp Floating Button -->
-    <a href="https://wa.me/message/JZO62ZUSYHR4C1" class="whatsapp-float" target="_blank">
+    <a href="https://wa.me/message/JZO62ZUSYHR4C1" class="whatsapp-float" target="_blank" rel="noopener noreferrer">
         <i class="bi bi-whatsapp"></i>
     </a>
 
-    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"
+        integrity="sha384-geWF76RCwLtnZ8qwWowPQNguL3RmwHVBC9FhGdlKrxdiJJigb/j/68SIy3Te4Bkz" crossorigin="anonymous"></script>
     <script src="gallery-data.js"></script>
     <script src="products-data.js"></script>
     <script>
@@ -323,19 +329,13 @@
             const category = urlParams.get('category');
             const products = productsData;
 
-            if (!category || !galleryData[category]) {
+            if (!category || !Object.prototype.hasOwnProperty.call(galleryData, category)) {
                 window.location.href = 'index.html';
                 return;
             }
 
             const images = galleryData[category];
             const productMatch = findProductMatch(category, products);
-
-            console.log('Product Match:', productMatch);
-            console.log('Category:', category);
-            console.log('All Products:', products);
-            console.log('Gallery Images:', images);
-
 
             // Set main image
             const mainImg = document.getElementById('main-product-img');
@@ -381,18 +381,23 @@
                 // Clear existing placeholder specs
                 specsTable.innerHTML = '';
 
-                // Add Category
-                const catTr = document.createElement('tr');
-                catTr.innerHTML = `<td>Category</td><td>${productMatch.category || category}</td>`;
-                specsTable.appendChild(catTr);
+                const appendSpecRow = (label, value) => {
+                    const tr = document.createElement('tr');
+                    const labelCell = document.createElement('td');
+                    labelCell.textContent = label;
+                    const valueCell = document.createElement('td');
+                    valueCell.textContent = value;
+                    tr.append(labelCell, valueCell);
+                    specsTable.appendChild(tr);
+                };
+
+                appendSpecRow('Category', productMatch.category || category);
 
                 // Dynamically add all other available details
                 for (const [key, value] of Object.entries(productMatch)) {
                     if (!excludedKeys.includes(key) && value && String(value).trim() !== '') {
-                        const tr = document.createElement('tr');
                         const label = key.charAt(0).toUpperCase() + key.slice(1).replace(/_/g, ' ');
-                        tr.innerHTML = `<td>${label}</td><td>${value}</td>`;
-                        specsTable.appendChild(tr);
+                        appendSpecRow(label, value);
                     }
                 }
 
@@ -413,14 +418,31 @@
             otherCategories.forEach(cat => {
                 const col = document.createElement('div');
                 col.className = 'col-6 col-md-3 mb-4';
-                col.innerHTML = `
-                    <div class="card h-100 border-0 shadow-sm" style="cursor: pointer;" onclick="window.location.href='product-details.html?category=${encodeURIComponent(cat)}'">
-                        <img src="${galleryData[cat][0]}" class="card-img-top" alt="${cat}" style="height: 250px; object-fit: cover;">
-                        <div class="card-body p-2 text-center">
-                            <h6 class="card-title text-truncate mb-0">${cat}</h6>
-                        </div>
-                    </div>
-                `;
+
+                const card = document.createElement('div');
+                card.className = 'card h-100 border-0 shadow-sm';
+                card.style.cursor = 'pointer';
+                card.addEventListener('click', () => {
+                    window.location.href = `product-details.html?category=${encodeURIComponent(cat)}`;
+                });
+
+                const img = document.createElement('img');
+                img.src = galleryData[cat][0];
+                img.className = 'card-img-top';
+                img.alt = cat;
+                img.style.height = '250px';
+                img.style.objectFit = 'cover';
+                card.appendChild(img);
+
+                const body = document.createElement('div');
+                body.className = 'card-body p-2 text-center';
+                const heading = document.createElement('h6');
+                heading.className = 'card-title text-truncate mb-0';
+                heading.textContent = cat;
+                body.appendChild(heading);
+                card.appendChild(body);
+
+                col.appendChild(card);
                 similarContainer.appendChild(col);
             });
         });
