@@ -273,10 +273,12 @@
     <script src="products-data.js"></script>
     <script>
         function normalizeString(str) {
-            return str.toLowerCase().replace(/[^a-z0-9]/g, '');
+            return String(str).toLowerCase().replace(/[^a-z0-9]/g, '');
         }
 
         function findProductMatch(categoryName, products) {
+            if (!Array.isArray(products) || products.length === 0) return null;
+
             const normalizedCategory = normalizeString(categoryName);
             const categoryWords = categoryName.toLowerCase().split(/\s+/).filter(w => w.length > 2 && w !== 'sarees' && w !== 'saree');
 
@@ -318,28 +320,61 @@
             return highestScore > 0 ? bestMatch : null;
         }
 
+        function showPageError(message) {
+            const info = document.getElementById('product-info');
+            if (!info) return;
+            info.innerHTML = `
+                <div class="alert alert-warning" role="alert">
+                    <h5 class="mb-2"><i class="bi bi-exclamation-triangle me-2"></i>${message}</h5>
+                    <a href="index.html" class="btn btn-sm btn-outline-dark mt-2">Back to all sarees</a>
+                </div>
+            `;
+        }
+
         document.addEventListener('DOMContentLoaded', () => {
             const urlParams = new URLSearchParams(window.location.search);
             const category = urlParams.get('category');
-            const products = productsData;
 
-            if (!category || !galleryData[category]) {
-                window.location.href = 'index.html';
+            if (typeof galleryData !== 'object' || galleryData === null) {
+                console.error('[product-details] galleryData is missing (is gallery-data.js loaded?).');
+                showPageError("We couldn't load this product right now. Please try again.");
                 return;
             }
 
-            const images = galleryData[category];
+            const products = typeof productsData !== 'undefined' && Array.isArray(productsData) ? productsData : [];
+            if (products.length === 0) {
+                console.error('[product-details] productsData is missing or empty (is products-data.js loaded?).');
+            }
+
+            if (!category) {
+                console.error('[product-details] No "category" query parameter provided.');
+                showPageError('No saree was selected.');
+                return;
+            }
+
+            const images = Array.isArray(galleryData[category]) ? galleryData[category] : [];
+            if (images.length === 0) {
+                console.error(`[product-details] Unknown or empty category: "${category}".`);
+                showPageError(`We couldn't find the collection "${category}".`);
+                return;
+            }
+
             const productMatch = findProductMatch(category, products);
-
-            console.log('Product Match:', productMatch);
-            console.log('Category:', category);
-            console.log('All Products:', products);
-            console.log('Gallery Images:', images);
-
+            if (!productMatch) {
+                console.warn(`[product-details] No product details matched category "${category}", falling back to the category name.`);
+            }
 
             // Set main image
             const mainImg = document.getElementById('main-product-img');
-            mainImg.src = images[0];
+            if (mainImg) {
+                mainImg.addEventListener('error', () => {
+                    console.error(`[product-details] Main image failed to load: ${mainImg.src}`);
+                    mainImg.alt = 'Image unavailable';
+                });
+                mainImg.src = images[0];
+            } else {
+                console.error('[product-details] Missing #main-product-img element.');
+            }
 
             // Set Thumbnails
             const thumbContainer = document.getElementById('thumbnail-container');
@@ -350,28 +385,41 @@
                 tImg.src = img;
                 tImg.className = `thumbnail-img ${index === 0 ? 'active' : ''}`;
                 tImg.onclick = () => {
-                    mainImg.src = img;
+                    if (mainImg) mainImg.src = img;
                     document.querySelectorAll('.thumbnail-img').forEach(el => el.classList.remove('active'));
                     tImg.classList.add('active');
                 };
-                thumbContainer.appendChild(tImg);
+                tImg.onerror = () => {
+                    console.error(`[product-details] Thumbnail failed to load: ${img}`);
+                    tImg.remove();
+                };
+                if (thumbContainer) thumbContainer.appendChild(tImg);
 
                 // Clone for mobile
-                mobileThumbContainer.appendChild(tImg.cloneNode(true)).onclick = tImg.onclick;
+                if (mobileThumbContainer) {
+                    mobileThumbContainer.appendChild(tImg.cloneNode(true)).onclick = tImg.onclick;
+                }
             });
 
             // Set Product Info
             if (productMatch) {
-                document.getElementById('display-title').textContent = productMatch.title;
+                document.getElementById('display-title').textContent = productMatch.title || category;
                 document.getElementById('display-price').textContent = `₹${productMatch.price}`;
                 document.getElementById('display-category').textContent = productMatch.category;
 
-                if (productMatch.market_price) {
-                    const mPrice = document.getElementById('display-market-price');
-                    mPrice.textContent = `₹${productMatch.market_price}`;
+                const marketPrice = Number(productMatch.market_price);
+                const price = Number(productMatch.price);
+                if (marketPrice > 0) {
+                    document.getElementById('display-market-price').textContent = `₹${productMatch.market_price}`;
 
-                    const discount = Math.round(((productMatch.market_price - productMatch.price) / productMatch.market_price) * 100);
-                    document.getElementById('display-discount').textContent = `${discount}% OFF`;
+                    if (Number.isFinite(price)) {
+                        const discount = Math.round(((marketPrice - price) / marketPrice) * 100);
+                        document.getElementById('display-discount').textContent = `${discount}% OFF`;
+                    } else {
+                        console.warn(`[product-details] Cannot compute discount: invalid price "${productMatch.price}".`);
+                    }
+                } else if (productMatch.market_price) {
+                    console.warn(`[product-details] Ignoring invalid market price "${productMatch.market_price}".`);
                 }
 
                 // Specs table
@@ -408,7 +456,15 @@
 
             // Load Similar Products
             const similarContainer = document.getElementById('similar-products');
-            const otherCategories = Object.keys(galleryData).filter(c => c !== category).sort(() => 0.5 - Math.random()).slice(0, 4);
+            if (!similarContainer) {
+                console.warn('[product-details] Missing #similar-products container, similar products not rendered.');
+                return;
+            }
+
+            const otherCategories = Object.keys(galleryData)
+                .filter(c => c !== category && Array.isArray(galleryData[c]) && galleryData[c].length > 0)
+                .sort(() => 0.5 - Math.random())
+                .slice(0, 4);
 
             otherCategories.forEach(cat => {
                 const col = document.createElement('div');

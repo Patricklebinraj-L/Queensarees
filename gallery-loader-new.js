@@ -1,8 +1,37 @@
 document.addEventListener('DOMContentLoaded', () => {
     const galleryContainer = document.getElementById('dynamic-gallery');
     const categoryFilter = document.getElementById('category-filter');
-    const imageModal = new bootstrap.Modal(document.getElementById('imageModal'));
+    const modalElement = document.getElementById('imageModal');
     const modalImage = document.getElementById('modalImage');
+
+    if (!galleryContainer || !categoryFilter) {
+        console.error('[gallery] Missing #dynamic-gallery or #category-filter, gallery not rendered.');
+        return;
+    }
+
+    if (typeof galleryData !== 'object' || galleryData === null || Object.keys(galleryData).length === 0) {
+        console.error('[gallery] galleryData is missing or empty (is gallery-data.js loaded?).');
+        galleryContainer.innerHTML = `
+            <div class="col-12" role="alert">
+                <div class="alert alert-warning text-center">
+                    We couldn't load the collection right now. Please refresh the page.
+                </div>
+            </div>
+        `;
+        return;
+    }
+
+    // The lightbox is optional: the gallery must still render without Bootstrap's modal.
+    let imageModal = null;
+    if (modalElement && modalImage && typeof bootstrap !== 'undefined' && bootstrap.Modal) {
+        try {
+            imageModal = new bootstrap.Modal(modalElement);
+        } catch (error) {
+            console.error('[gallery] Failed to initialise the image modal.', error);
+        }
+    } else {
+        console.warn('[gallery] Image modal unavailable (missing markup or Bootstrap).');
+    }
 
     // Track expanded categories
     const expandedCategories = new Set();
@@ -23,6 +52,11 @@ document.addEventListener('DOMContentLoaded', () => {
         for (const [category, images] of Object.entries(galleryData)) {
             if (filter !== 'All' && category !== filter) continue;
 
+            if (!Array.isArray(images) || images.length === 0) {
+                console.warn(`[gallery] Skipping category "${category}": no images available.`);
+                continue;
+            }
+
             const categorySection = document.createElement('div');
             categorySection.className = 'col-12 mb-5';
 
@@ -42,7 +76,11 @@ document.addEventListener('DOMContentLoaded', () => {
             `;
 
             galleryContainer.appendChild(categorySection);
-            const imageRow = document.getElementById(`images-${categoryKey}`);
+            const imageRow = categorySection.querySelector(`#${CSS.escape(`images-${categoryKey}`)}`);
+            if (!imageRow) {
+                console.error(`[gallery] Could not create image row for category "${category}".`);
+                continue;
+            }
 
             // Clear previous content
             imageRow.innerHTML = '';
@@ -65,6 +103,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 `;
 
                 col.addEventListener('click', () => {
+                    if (!imageModal) return;
                     modalImage.src = imagePath;
                     imageModal.show();
                 });
